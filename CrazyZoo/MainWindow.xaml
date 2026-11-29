@@ -144,6 +144,27 @@
                 <Button Content="Cancel"
                         Margin="5"
                         Command="{Binding CancelCommand}"/>
+                <Button Content="Save JSON"
+                        Margin="5"
+                        Command="{Binding SaveWorldCommand}"/>
+
+                <Button Content="Load JSON"
+                        Margin="5"
+                        Command="{Binding LoadWorldCommand}"/>
+                <Button Content="Save XML"
+                        Margin="5"
+                        Command="{Binding SaveXmlCommand}"/>
+
+                <Button Content="Load XML"
+                        Margin="5"
+                        Command="{Binding LoadXmlCommand}"/>
+                <Button Content="Save DB"
+                        Margin="5"
+                        Command="{Binding SaveDbCommand}"/>
+
+                <Button Content="Load DB"
+                        Margin="5"
+                        Command="{Binding LoadDbCommand}"/>
 
                 <TextBlock Margin="5"
                            FontWeight="Bold"

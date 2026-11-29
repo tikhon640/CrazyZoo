@@ -6,10 +6,11 @@ public abstract class Animal
 
     public string Name { get; protected set; }
 
+
     public int Energy
     {
         get => energy;
-        protected set
+        set
         {
             if (value < 0)
                 energy = 0;

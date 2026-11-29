@@ -8,6 +8,9 @@ using CrazyZoo.Core.Models;
 using CrazyZoo.Core.Repositories;
 using CrazyZoo.Services;
 using System.Diagnostics;
+using CrazyZoo.Core.DTOs;
+using CrazyZoo.Storage;
+using System.IO;
 
 namespace CrazyZoo.ViewModels;
 
@@ -20,6 +23,10 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly BearRepository bearRepository = new();
     private readonly WolfRepository wolfRepository = new();
     private readonly FoxRepository foxRepository = new();
+    private readonly IWorldStorage storage =
+    new JsonWorldStorage();
+    private readonly DatabaseWorldStorage databaseStorage =
+    new();
 
     public ObservableCollection<Animal> Animals { get; } = new();
 
@@ -98,6 +105,12 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand RunSequentialCommand { get; }
     public ICommand RunParallelCommand { get; }
     public ICommand CancelCommand { get; }
+    public ICommand SaveWorldCommand { get; }
+    public ICommand LoadWorldCommand { get; }
+    public ICommand SaveXmlCommand { get; }
+    public ICommand LoadXmlCommand { get; }
+    public ICommand SaveDbCommand { get; }
+    public ICommand LoadDbCommand { get; }
 
     public MainViewModel()
     {
@@ -129,6 +142,22 @@ public class MainViewModel : INotifyPropertyChanged
 
         CancelCommand =
             new RelayCommand(CancelCalculations);
+        SaveWorldCommand =
+    new RelayCommand(async () => await SaveWorld());
+
+        LoadWorldCommand =
+            new RelayCommand(async () => await LoadWorld());
+        SaveXmlCommand =
+            new RelayCommand(async () => await SaveXml());
+
+        LoadXmlCommand =
+            new RelayCommand(async () => await LoadXml());
+        SaveDbCommand =
+            new RelayCommand(async () => await SaveDatabase());
+
+        LoadDbCommand =
+            new RelayCommand(async () => await LoadDatabase());
+        _ = databaseStorage.InitializeAsync();
     }
 
     private void Subscribe<T>(AnimalRepositoryBase<T> repository)
@@ -382,8 +411,183 @@ public class MainViewModel : INotifyPropertyChanged
             Statistics.Add($"{group.Key}: {group.Count()}");
         }
     }
+    private async Task SaveXml()
+    {
+        IWorldStorage storage =
+            new XmlWorldStorage();
+
+        var world = new WorldDto();
+
+        foreach (var animal in Animals)
+        {
+            world.Animals.Add(
+                new AnimalDto
+                {
+                    Id = Guid.NewGuid(),
+                    Type = animal.GetType().Name,
+                    Name = animal.Name,
+                    Energy = animal.Energy
+                });
+        }
+
+        await storage.SaveAsync(
+            world,
+            "zoo.xml");
+
+        Log.Add("World saved to zoo.xml");
+    }
+
+    private async Task LoadXml()
+    {
+        IWorldStorage storage =
+            new XmlWorldStorage();
+
+        if (!File.Exists("zoo.xml"))
+        {
+            Log.Add("zoo.xml not found");
+            return;
+        }
+
+        var world =
+            await storage.LoadAsync("zoo.xml");
+
+        Animals.Clear();
+
+        foreach (var dto in world.Animals)
+        {
+            Animal animal = dto.Type switch
+            {
+                "Monkey" => new Monkey(dto.Name),
+                "Penguin" => new Penguin(dto.Name),
+                "Lion" => new Lion(dto.Name),
+                "Tiger" => new Tiger(dto.Name),
+                "Bear" => new Bear(dto.Name),
+                "Wolf" => new Wolf(dto.Name),
+                "Fox" => new Fox(dto.Name),
+                _ => null!
+            };
+
+            animal.Energy = dto.Energy;
+
+            Animals.Add(animal);
+        }
+
+        RefreshCollections();
+
+        Log.Add("World loaded from zoo.xml");
+    }
+    private async Task SaveDatabase()
+    {
+        var world = new WorldDto();
+
+        foreach (var animal in Animals)
+        {
+            world.Animals.Add(
+                new AnimalDto
+                {
+                    Id = Guid.NewGuid(),
+                    Type = animal.GetType().Name,
+                    Name = animal.Name,
+                    Energy = animal.Energy
+                });
+        }
+
+        await databaseStorage.SaveAsync(world);
+
+        Log.Add("World saved to database");
+    }
+
+    private async Task LoadDatabase()
+    {
+        var world =
+            await databaseStorage.LoadAsync();
+
+        Animals.Clear();
+
+        foreach (var dto in world.Animals)
+        {
+            Animal animal = dto.Type switch
+            {
+                "Monkey" => new Monkey(dto.Name),
+                "Penguin" => new Penguin(dto.Name),
+                "Lion" => new Lion(dto.Name),
+                "Tiger" => new Tiger(dto.Name),
+                "Bear" => new Bear(dto.Name),
+                "Wolf" => new Wolf(dto.Name),
+                "Fox" => new Fox(dto.Name),
+                _ => null!
+            };
+
+            animal.Energy = dto.Energy;
+
+            Animals.Add(animal);
+        }
+
+        RefreshCollections();
+
+        Log.Add("World loaded from database");
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    private async Task SaveWorld()
+    {
+        var world = new WorldDto();
+
+        foreach (var animal in Animals)
+        {
+            world.Animals.Add(
+            new AnimalDto
+            {
+                Id = Guid.NewGuid(),
+                Type = animal.GetType().Name,
+                Name = animal.Name,
+                Energy = animal.Energy
+            });
+        }
+
+        await storage.SaveAsync(
+        world,
+        "zoo.json");
+
+        Log.Add("World saved to zoo.json");
+    }
+
+    private async Task LoadWorld()
+    {
+        if (!File.Exists("zoo.json"))
+        {
+            Log.Add("zoo.json not found");
+            return;
+        }
+
+        var world =
+        await storage.LoadAsync("zoo.json");
+
+        Animals.Clear();
+
+        foreach (var dto in world.Animals)
+        {
+            Animal animal = dto.Type switch
+            {
+                "Monkey" => new Monkey(dto.Name),
+                "Penguin" => new Penguin(dto.Name),
+                "Lion" => new Lion(dto.Name),
+                "Tiger" => new Tiger(dto.Name),
+                "Bear" => new Bear(dto.Name),
+                "Wolf" => new Wolf(dto.Name),
+                "Fox" => new Fox(dto.Name),
+                _ => null!
+            };
+
+            animal.Energy = dto.Energy;
+
+            Animals.Add(animal);
+        }
+
+        RefreshCollections();
+
+        Log.Add("World loaded from zoo.json");
+    }
     private async Task RunSequential()
     {
         
@@ -455,4 +659,5 @@ public class MainViewModel : INotifyPropertyChanged
             this,
             new PropertyChangedEventArgs(propertyName));
     }
+   
 }
