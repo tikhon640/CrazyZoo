@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using CrazyZoo.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CrazyZoo;
 
@@ -9,6 +10,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        DataContext = new MainViewModel();
+        DataContext =
+            App.Services.GetRequiredService<MainViewModel>();
     }
 }

@@ -23,8 +23,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly BearRepository bearRepository = new();
     private readonly WolfRepository wolfRepository = new();
     private readonly FoxRepository foxRepository = new();
-    private readonly IWorldStorage storage =
-    new JsonWorldStorage();
+    private readonly IWorldStorage storage;
     private readonly DatabaseWorldStorage databaseStorage =
     new();
 
@@ -112,8 +111,9 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand SaveDbCommand { get; }
     public ICommand LoadDbCommand { get; }
 
-    public MainViewModel()
+    public MainViewModel(IWorldStorage storage)
     {
+        this.storage = storage;
         Subscribe(monkeyRepository);
         Subscribe(penguinRepository);
         Subscribe(lionRepository);
